@@ -1,7 +1,7 @@
 from src.models import Apartment
 from src.manager import Manager
 from src.models import Parameters
-
+import pytest
 
 def test_load_data():
     parameters = Parameters()
@@ -14,6 +14,17 @@ def test_load_data():
     for apartment_key, apartment in manager.apartments.items():
         assert isinstance(apartment, Apartment)
         assert apartment.key == apartment_key
+
+def test_get_settlement_invalid_inputs():
+    manager = Manager(Parameters())
+
+    with pytest.raises(ValueError, match="Month must be between 1 and 12"):
+        manager.get_settlement('apart-polanka', 2025, 0)
+
+    with pytest.raises(ValueError, match="Month must be between 1 and 12"):
+        manager.get_settlement('apart-polanka', 2025, 13)
+
+    assert manager.get_settlement('nieistniejacy-klucz', 2025, 1) is None
 
 def test_tenants_in_manager():
     parameters = Parameters()

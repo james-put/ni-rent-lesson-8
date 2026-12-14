@@ -14,6 +14,18 @@ def _create_n_tenants(n: int, m: int) -> dict:
     return {f"tenant-{i}": Tenant(key=f"tenant-{i}", name=f"Tenant {i}", apartment=f"apart-{i % m}", room='room-example',
                                   deposit_pln=0.0, rent_pln=0.0, date_agreement_from='2025-01-01', date_agreement_to='2025-12-31') for i in range(n)}
 
+def test_apartment_events_report():
+    manager = Manager(Parameters())
+    manager.load_additional_data()
+
+    unsolved_events = manager.generate_apartment_events_report('apart-polanka', only_unsolved=True)
+    all_events = manager.generate_apartment_events_report('apart-polanka', only_unsolved=False)
+
+    assert len(all_events) >= len(unsolved_events)
+
+    with pytest.raises(ValueError, match="Apartment key does not exist"):
+        manager.generate_apartment_events_report('nieistniejacy-klucz')
+
 
 def test_search_for_apartment_large_dataset():
     """Searching for an apartment in a dataset of 10 000 apartments should complete within the time limit."""
